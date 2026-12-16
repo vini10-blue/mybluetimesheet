@@ -1,4 +1,4 @@
-# Timesheet
+# MyBlueTimesheet
 
 Phone-first PWA for logging hours and issuing invoices. Multi-company: each
 person signs in with their email and sees only their own company's data.

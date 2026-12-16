@@ -1,4 +1,4 @@
-# Timesheet app — project notes for Claude Code
+# MyBlueTimesheet — project notes for Claude Code
 
 ## What this is
 

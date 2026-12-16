@@ -25,8 +25,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/auth\//],
       },
       manifest: {
-        name: 'Timesheet',
-        short_name: 'Timesheet',
+        name: 'MyBlueTimesheet',
+        short_name: 'MyBlueTimesheet',
         description: 'Log hours, create invoices',
         theme_color: '#14532d',
         background_color: '#ffffff',
