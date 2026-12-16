@@ -1,26 +1,8 @@
-# dependencies
 node_modules
-
-# build
 dist
-*.local
-*.tsbuildinfo
-
-# vercel
-.vercel
-
-# env / secrets — NEVER commit
+dev-dist
 .env
-.env.local
-.env.*.local
-
-# logs
-npm-debug.log*
-
-# editors / OS
+.env.*
+!.env.example
+.vercel
 .DS_Store
-.idea
-*.sw?
-
-# Claude Code workspace settings
-.claude/

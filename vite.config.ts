@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Short build id: Vercel commit SHA when deployed, else a local timestamp.
-// Shown in the footer so a phone running a stale PWA cache is easy to spot.
+// Short build id shown in Settings so we can tell which build a phone is running.
 const BUILD_ID =
   process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ??
   new Date().toISOString().slice(0, 16).replace('T', ' ');
@@ -14,23 +14,21 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    tailwindcss(),
     VitePWA({
-      strategies: 'injectManifest',
-      srcDir: 'src',
-      filename: 'sw.ts',
-      // 'prompt': a new SW downloads and waits until the user taps the
-      // UpdatePrompt banner. autoUpdate would reload mid-entry on a phone.
       registerType: 'prompt',
-      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
-      injectManifest: {
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // Never cache Supabase API responses; the app keeps its own offline queue.
+        navigateFallbackDenylist: [/^\/auth\//],
       },
       manifest: {
-        name: 'MyBlueTimesheet',
+        name: 'Timesheet',
         short_name: 'Timesheet',
-        description: 'Log billable hours to OneDrive',
-        theme_color: '#0b3b5e',
+        description: 'Log hours, create invoices',
+        theme_color: '#14532d',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
