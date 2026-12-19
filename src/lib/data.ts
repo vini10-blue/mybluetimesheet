@@ -158,3 +158,40 @@ export async function downloadLogo(path: string): Promise<Blob | null> {
   if (error) return null;
   return data;
 }
+
+// ---------------------------------------------------------------- backups
+export interface BackupRun {
+  id: string;
+  ran_at: string;
+  ok: boolean;
+  companies: number;
+  rows: number;
+  bytes: number;
+  emails_sent: number;
+  error: string | null;
+}
+
+export async function fetchLatestBackupRun(): Promise<BackupRun | null> {
+  const { data, error } = await supabase.from('backup_runs').select('*').order('ran_at', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export interface BackupFile {
+  name: string; // YYYY-MM-DD.json
+  size: number;
+}
+
+export async function listBackups(companyId: string): Promise<BackupFile[]> {
+  const { data, error } = await supabase.storage.from('backups').list(companyId, { limit: 400, sortBy: { column: 'name', order: 'desc' } });
+  if (error) throw error;
+  return (data ?? [])
+    .filter((f) => f.name.endsWith('.json'))
+    .map((f) => ({ name: f.name, size: Number((f.metadata as { size?: number } | null)?.size ?? 0) }));
+}
+
+export async function downloadBackup(companyId: string, name: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from('backups').download(`${companyId}/${name}`);
+  if (error) throw error;
+  return data;
+}

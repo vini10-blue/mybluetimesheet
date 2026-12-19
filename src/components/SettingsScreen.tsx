@@ -3,6 +3,7 @@ import { useApp } from '../lib/appContext';
 import { downloadLogo, updateCompany, uploadLogo } from '../lib/data';
 import { errorMessage, supabase } from '../lib/supabase';
 import type { Company } from '../lib/types';
+import BackupsSection from './BackupsSection';
 import { Button, ErrorBox, Field, Input, Select, Textarea, parseNum } from './ui';
 
 export default function SettingsScreen() {
@@ -158,6 +159,8 @@ export default function SettingsScreen() {
 
         <ErrorBox message={error} />
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Saving…' : saved ? 'Saved ✓' : 'Save settings'}</Button>
+
+        <BackupsSection />
 
         <AccountSection email={userEmail} />
 

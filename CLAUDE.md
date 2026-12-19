@@ -14,7 +14,14 @@ invoicing needs transactional numbering and immutability.
   business rules are in `supabase/migrations/0001_init.sql`. There is no
   server code; the browser talks to Supabase directly with the anon key and
   RLS does the authorisation.
-- Hosting: Vercel static. `vercel.json` rewrites everything to index.html.
+- Hosting: Vercel. `vercel.json` rewrites everything except `/api/*` and
+  assets to index.html, sets hardened headers, and defines the daily cron.
+- `api/backup.ts` is the only server code: Vercel cron → export every
+  company to the private `backups` bucket, prune, log to `backup_runs`,
+  optional Monday email via Resend. Needs server-side env vars (see
+  `.env.example`). `runBackup()` is exported so it can be smoke-tested with a
+  fake client; the real run is only testable on Vercel. Settings →
+  `BackupsSection.tsx` shows the latest run and flags staleness > 36 h.
 
 ## Layout
 

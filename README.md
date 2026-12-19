@@ -18,7 +18,8 @@ person signs in with their email and sees only their own company's data.
   PDFs and logos. All invoice logic lives in SQL functions
   (`supabase/migrations/0001_init.sql`).
 - PDF rendered in the browser with `pdf-lib`, lazy-loaded.
-- Hosting: Vercel (static). No server code.
+- Hosting: Vercel. One serverless function, `api/backup.ts`, run by a daily
+  Vercel cron; everything else is static.
 
 ## Setup (once)
 
@@ -34,6 +35,25 @@ person signs in with their email and sees only their own company's data.
 4. `npm install && npm run dev`.
 5. On Vercel, import the repo and add the same two variables under
    Environment Variables. Production deploys from `main`.
+6. For the daily backup, add three server-side variables on Vercel (no
+   `VITE_` prefix): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Supabase →
+   Project Settings → API → service_role, keep it secret) and `CRON_SECRET`
+   (any long random string). Redeploy. The cron in `vercel.json` then calls
+   `/api/backup` every day at 03:17 UTC; Settings → Backups shows the result.
+7. Optional weekly backup email: create a Resend account, verify a sender
+   domain, and add `RESEND_API_KEY` and `BACKUP_FROM_EMAIL`. Every Monday each
+   company with an email address gets its JSON file attached.
+
+## Backups
+
+`api/backup.ts` exports every company's rows (clients, projects, hours,
+invoices, lines, sequences, members) to `backups/<company_id>/<date>.json` in
+a private bucket, keeps daily files for 60 days and the 1st of each month
+forever, and writes a row to `backup_runs`. Settings shows the last run,
+warns when it is older than 36 hours, and lets members download their own
+files. The daily traffic also stops a free-tier Supabase project from
+pausing. Invoice PDFs are not in the backup; they are re-rendered from the
+data on demand.
 
 ## Scripts
 
